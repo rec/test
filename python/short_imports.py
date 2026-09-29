@@ -1,4 +1,4 @@
-"""Shorten parenthesized, multiline imports in Git projects."""
+"""Shorten parenthesized, multiline imports in Git projects or Python files."""
 
 import re
 import shlex
@@ -19,7 +19,7 @@ from pydantic import BaseModel
 
 
 class Options(BaseModel, frozen=True):
-    projects: tyro.conf.Positional[list[Path]]
+    paths: tyro.conf.Positional[list[Path]]
 
 
 class ImportComments(cst.CSTVisitor):
@@ -149,21 +149,38 @@ def shorten_imports(source: str) -> str:
     return wrapper.module.visit(ShortenImports(imports, references)).code
 
 
+def shorten_file(path: Path) -> None:
+    original = path.read_text()
+    changed = shorten_imports(original)
+    if changed != original:
+        path.write_text(changed)
+
+
 def run_projects(paths: list[Path]) -> None:
     if not paths:
-        sys.exit('At least one project path is required')
+        sys.exit('At least one project or Python file path is required')
 
+    direct_files: list[Path] = []
     projects: dict[Path, list[str]] = {}
     for path in paths:
-        project = path.resolve()
-        if not project.is_dir():
-            sys.exit(f'Not a project directory: {project}')
+        if path.is_symlink() and not path.is_dir():
+            sys.exit(f'Symlinks are not supported: {path}')
+        target = path.resolve()
+        if target.is_file():
+            if target.suffix != '.py':
+                sys.exit(f'Not a Python file: {target}')
+            if target not in direct_files:
+                direct_files.append(target)
+            continue
+        if not target.is_dir():
+            sys.exit(f'Not a project directory or Python file: {target}')
         try:
             root = Path(
-                _git_output(project, 'rev-parse', '--show-toplevel').decode().strip()
+                _git_output(target, 'rev-parse', '--show-toplevel').decode().strip()
             )
-            if root != project:
-                sys.exit(f'Pass the Git project root, not a subdirectory: {project}')
+            if root != target:
+                sys.exit(f'Pass the Git project root, not a subdirectory: {target}')
+            project = root
             if _git_output(project, 'status', '--porcelain', '-z'):
                 sys.exit(f'Project has existing changes: {project}')
             files = [
@@ -184,14 +201,16 @@ def run_projects(paths: list[Path]) -> None:
         projects[project] = files
 
     failures: list[str] = []
+    for path in direct_files:
+        try:
+            shorten_file(path)
+        except (OSError, UnicodeError, cst.ParserSyntaxError) as error:
+            failures.append(f'{path}: {error}')
     for project, files in projects.items():
         for name in files:
             path = project / name
             try:
-                original = path.read_text()
-                changed = shorten_imports(original)
-                if changed != original:
-                    path.write_text(changed)
+                shorten_file(path)
             except (OSError, UnicodeError, cst.ParserSyntaxError) as error:
                 failures.append(f'{path}: {error}')
         failures.extend(run_checks(project, files))
@@ -213,7 +232,8 @@ def run_projects(paths: list[Path]) -> None:
             untracked
             or staged
             or any(
-                not p.endswith('.py') or not (project / p).is_file() for p in changed
+                p not in projects[project] or not (project / p).is_file()
+                for p in changed
             )
         ):
             failures.append(f'{project}: checks created unexpected files or changes')
@@ -271,7 +291,7 @@ def run_checks(project: Path, files: list[str]) -> list[str]:
 
 
 def main() -> None:
-    run_projects(tyro.cli(Options).projects)
+    run_projects(tyro.cli(Options).paths)
 
 
 def _git_output(project: Path, *args: str) -> bytes:
