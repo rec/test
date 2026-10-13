@@ -8,6 +8,10 @@ resolution-markers = [
     "python_full_version < '3.11'",
 ]
 
+[options]
+exclude-newer = "2026-10-06T12:44:45.718399Z"
+exclude-newer-span = "P1W"
+
 [manifest]
 
 [manifest.dependency-groups]
@@ -16,6 +20,7 @@ dev = [
     { name = "libcst", specifier = ">=1.9.0" },
     { name = "numpy", specifier = ">=2.2.6" },
     { name = "pydantic", specifier = ">=2.13.5" },
+    { name = "pylibremidi", specifier = ">=5.4.3" },
     { name = "pytest", specifier = ">=9.1.1" },
     { name = "pyupgrade", specifier = ">=3.21.2" },
     { name = "ruff", specifier = ">=0.14.14" },
@@ -543,6 +548,36 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz", hash = "sha256:610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c", size = 5005329, upload-time = "2026-08-17T08:02:48.824Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl", hash = "sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9", size = 1250147, upload-time = "2026-08-17T08:02:44.912Z" },
+]
+
+[[package]]
+name = "pylibremidi"
+version = "5.4.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/2e/d6/3855709c3d44f5aed41db68561fdd26aa89af15ed333429cfb8b0ab20b53/pylibremidi-5.4.3.tar.gz", hash = "sha256:30a35fc38f46477263a4ee94966cdc2fd47bf74ee2cb17784f8cb99692977617", size = 15715704, upload-time = "2026-01-18T21:31:12.406Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9c/15/30568898bbe76c8d3c990ee10a5173cd221bdeaa0537c6fd50c838b4c032/pylibremidi-5.4.3-cp310-cp310-macosx_10_14_x86_64.whl", hash = "sha256:848acfda301105907143253194c5f3708f08749b95d93f00306abfec92e98809", size = 441121, upload-time = "2026-01-18T21:30:33.648Z" },
+    { url = "https://files.pythonhosted.org/packages/d8/ab/76e5415ebb437de942d7d80efe94f4762913a8235db685708e7e466523be/pylibremidi-5.4.3-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:e09dff37b9891e786a29fda6adb11a6384c108539b64634ec3c735e6cd5cc2d9", size = 433172, upload-time = "2026-01-18T21:30:35.488Z" },
+    { url = "https://files.pythonhosted.org/packages/c2/db/b10132ee9b2b096caa5f6650b6d8e10a8feaf43185f74f1953e99833be89/pylibremidi-5.4.3-cp310-cp310-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:6ff2c7c5352b3b36ffe620fede8851b2c84f4841bf946532f065a3dc349731d5", size = 2987684, upload-time = "2026-01-18T21:30:37.322Z" },
+    { url = "https://files.pythonhosted.org/packages/a5/26/fe7a79ef5af62d3b4bbbb4dd77a63d365fe9d07c80b5077f778363b7afdd/pylibremidi-5.4.3-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:715bf51966d895b83d882f095aee0cbfa2d0d8866d546eaa166560751297514c", size = 3117751, upload-time = "2026-01-18T21:30:39.181Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/76/2c7ee988dac8a638d46ec6dc6945d93b64924e753c8b0f66491736e214b1/pylibremidi-5.4.3-cp310-cp310-win_amd64.whl", hash = "sha256:5054539bf3e92e545bac8ae081b11ac152d8e81b144541d0dd29378a65faa103", size = 638068, upload-time = "2026-01-18T21:30:40.722Z" },
+    { url = "https://files.pythonhosted.org/packages/8a/41/a7a258d74b0ee2f4bd1dc27f59ee8ddcffb4d9828b14e8c38849c2e8a5e6/pylibremidi-5.4.3-cp310-cp310-win_arm64.whl", hash = "sha256:1c9355c114f00b5e611ef51ce28ac84de869b992a4815ec3b61e307dd930eff3", size = 592654, upload-time = "2026-01-18T21:30:42.215Z" },
+    { url = "https://files.pythonhosted.org/packages/33/70/5ab7e6a6b7c6b34a442ab8b7db46c3a8ae679bb28456d3b28264840c54a7/pylibremidi-5.4.3-cp311-cp311-macosx_10_14_x86_64.whl", hash = "sha256:8586474a2752175ff9967b2ca313053f18d82bbaca392138caef8a07554dd6f6", size = 441468, upload-time = "2026-01-18T21:30:43.555Z" },
+    { url = "https://files.pythonhosted.org/packages/9a/55/ee73036b717fb257fde161e50af6fec1903fb8ae0607ee29c5cb3477c856/pylibremidi-5.4.3-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:538ad87a89246915777310d5d027e0b0952f0e4e7a1e5e33163e8b03b389b30e", size = 433502, upload-time = "2026-01-18T21:30:44.83Z" },
+    { url = "https://files.pythonhosted.org/packages/e6/49/be27bf330dc7939c96fd69549243feafde65d07d7fcbb4bb0ca71306f5a5/pylibremidi-5.4.3-cp311-cp311-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:876c901d5894e3b630d304676bf261531a065deba110c33be08b48ee817fe497", size = 2988129, upload-time = "2026-01-18T21:30:48.082Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/52/27b052fa5aceda1014f9e07d43fbf428a0174614af363eb1e4a4bf50870e/pylibremidi-5.4.3-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:f32adb3b6e0a973b13c1b381bd40cd1a668e74b696e608fe50c493625e454b2e", size = 3118035, upload-time = "2026-01-18T21:30:49.834Z" },
+    { url = "https://files.pythonhosted.org/packages/6a/c6/04d3c89b8991f14208c6d7fbe1c85e24b340defa320358a4fa4c71d2f281/pylibremidi-5.4.3-cp311-cp311-win_amd64.whl", hash = "sha256:fc8ad3a2d4bc10d90ccb6a7c90d69dc737ce38545b75e8c84cecb8de2bafe71d", size = 638309, upload-time = "2026-01-18T21:30:51.243Z" },
+    { url = "https://files.pythonhosted.org/packages/c6/76/317da9553af0246384491265594b5b4bd45f4b71f2ff6baec5e7864838bf/pylibremidi-5.4.3-cp311-cp311-win_arm64.whl", hash = "sha256:5d6a659cf7bde02913819075b306764c4b57614a7ac26192781ec1ff50a1d872", size = 592849, upload-time = "2026-01-18T21:30:53.168Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/a1/7ec8e806752345d737e84bda14905d04ac9e0327b8783868d9d3b44446c9/pylibremidi-5.4.3-cp312-abi3-macosx_10_14_x86_64.whl", hash = "sha256:63dde1aec8f5ce2bf6c765ecd23e788cc2d60522db77c0d56a568c6e37d411fb", size = 441996, upload-time = "2026-01-18T21:30:54.822Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/46/50849da21bee4fac014359c72bd16f4ed2c01b3205c61e8779c9e7a5fa1e/pylibremidi-5.4.3-cp312-abi3-macosx_11_0_arm64.whl", hash = "sha256:38089ac19dfaa0c16dcd4aa83eb206813a28bf9e813ffb5b06817527d26b693d", size = 432758, upload-time = "2026-01-18T21:30:56.378Z" },
+    { url = "https://files.pythonhosted.org/packages/d9/94/6527c0ab36599064800cbafc2acf147f515ea30daae9dd33666c5e89b08d/pylibremidi-5.4.3-cp312-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:3a63e84d789188302f5903e78f58aa45750d3e7efd8594add52be29a1f2706e6", size = 2987884, upload-time = "2026-01-18T21:30:57.816Z" },
+    { url = "https://files.pythonhosted.org/packages/9b/da/3d5dd5d4c6a9ff3d9b81b7a2af8623e8a9ee32c3f642af69bf35ae1dc74b/pylibremidi-5.4.3-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:c55737457bb2ebb9f80b25464be22866103b2b0c092cc07915dcd86d7b24cbe9", size = 3117424, upload-time = "2026-01-18T21:30:59.442Z" },
+    { url = "https://files.pythonhosted.org/packages/96/fc/3a4908b239a84a17e2c438daf0fc5339333d4eb8ce9b46f27182b7f96a83/pylibremidi-5.4.3-cp312-cp312-win_amd64.whl", hash = "sha256:beb20823adbefc678f360060a0f8e87ee5ddaa9aedbd32f7e1b61c4a8d7e5f75", size = 637957, upload-time = "2026-01-18T21:31:00.963Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/2a/646a315bf4467cb0a5ce84a14e5c37bade99b8f3f9cf02a366430b64188a/pylibremidi-5.4.3-cp312-cp312-win_arm64.whl", hash = "sha256:690479dbbabc771cb7dfe49290acd2e7313694b215ae2757aee7ff34327e7f9b", size = 592156, upload-time = "2026-01-18T21:31:03.155Z" },
+    { url = "https://files.pythonhosted.org/packages/30/e8/89829fca585d70db19189b76d952d94b4b9a71d562178472ec67e8b2c254/pylibremidi-5.4.3-cp313-cp313-win_amd64.whl", hash = "sha256:9d7f0f184dd7cfa907da5cfedf117df22da977548c6afffe0f9bec0baa7df6eb", size = 637856, upload-time = "2026-01-18T21:31:05.808Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/b7/746f28f4c7b03c2bb5af99c1c6e221c689dce06d882a0356ae2d045baf74/pylibremidi-5.4.3-cp313-cp313-win_arm64.whl", hash = "sha256:97c01708c95a5f02fcbe54d8f372cd263d8f3a9b7f0b5ca4ff3e32418d26513c", size = 592127, upload-time = "2026-01-18T21:31:07.288Z" },
+    { url = "https://files.pythonhosted.org/packages/e7/d2/dc9466f9f7f9ab991385f904d0b28867b37afb047a71a49dd63aa1952e94/pylibremidi-5.4.3-cp314-cp314-win_amd64.whl", hash = "sha256:f36817e3c70a2c6e52632ebf76b77473b413c272f23aee928760433d67813206", size = 649761, upload-time = "2026-01-18T21:31:08.885Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/e7/3886163e9996da5778d73bdec2b7b8a32895fa17d46e66fab84604a9f8c4/pylibremidi-5.4.3-cp314-cp314-win_arm64.whl", hash = "sha256:f6745fe76a7d7e21b31dc5e49fc638c85a7a0c0020391b9c4c5d5528ebddf9d4", size = 601210, upload-time = "2026-01-18T21:31:10.21Z" },
 ]
 
 [[package]]
