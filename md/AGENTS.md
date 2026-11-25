@@ -23,19 +23,17 @@ Avoid speculative complexity. Do not add abstractions, schema fields, extension 
 
 Do not create parallel implementations, duplicate paths, or dead code. Reuse existing code and patterns where appropriate.
 
-When refactoring, replace the old implementation instead of leaving it behind as legacy. Update imports, tests, references, and docs so there are no stale or misleading paths.
+When refactoring, replace the old implementation completely, everywhere in the code.
 
-Do not perform repo-wide refactors, architectural reshaping, naming sweeps, file moves, broad cleanup, or style-only rewrites unless explicitly requested.
+Do not perform repo-wide refactors, re-architecting, renaming, moving, cleaup, restyling or any other ooperation unless explicitly requested.
 
-If a requested change appears to require an architectural change, stop and explain the tradeoff before implementing.
+If a requested change requires an architectural change, stop and explain before implementing.
 
 ## User Intent and Pushback
 
-When the user describes a change they already made, treat it as informational only. Do not extend it, fix surrounding code, or modify related behavior unless explicitly asked.
+When the user describes a change they already made, treat it as informational only and perform no action.
 
-When the user asks why something happened, answer the question only. Do not act, roll back, rewrite, or repair unless explicitly asked.
-
-When the user asks for information, answer the question only. Do not modify files, run programs, or perform extra actions.
+When the user asks for information, or why something happened, answer the question only and perform no action
 
 Do not assume the user is correct. If something appears wrong, incomplete, risky, inconsistent, or based on a bad assumption, say so directly and explain why.
 
@@ -73,11 +71,12 @@ Do not run destructive filesystem cleanup commands, including `rm`, `rm -rf`,
 Deliberate file edits as part of a requested implementation or refactor are
 allowed. Broad cleanup or mass deletion requires explicit user authorization.
 
+Do not write to system directories including but not limited to /var, /opt, /bin, /dev,
+/etc, /sbin
+
 Changes to files in /Users/tom/.codex require explicit user authorization.
 
 ## Program Execution
-
-Do not run the program being developed unless explicitly instructed.
 
 Do not launch services, applications, servers, demos, or full runtime flows unless
 explicitly instructed.
@@ -88,18 +87,30 @@ flows unless explicitly instructed.
 
 ## How to Verify Your Work
 
-These four steps verify a change before commiting to a project:
+These steps verify a change before commiting:
 1. Run test suite: `pytest`
-2. Code formatting: `ruff check --fix --select B,E,F,I recs test*`
-3. Type checking: `ty check $project` where $project means the name of the current project.
-4. pyupgrade:
+2. Checking and fixing: `ruff check --fix --select B,E,F,I recs test*`
+3. Formatting: `ruff format`
+4. Type checking: `ty check $project` where $project means the name of the current project.
+5. pyupgrade:
 ```
 version=$(cat .python-version)
 version=${version//./}
 find test $project -name \*.py | xargs pyupgrade --py${version}-plus
 ```
 
+Do not run these tests unless either a Python file, or a data file that is used by a
+Python file, are changed.
+
+## Compatibility
+
+All projects are designed to work with MacOS, Linux and Windows. Often Windows is
+not available to test, and sometimes Linux isn't - rely on github workflows
+for those platforms, but do not run those workflows on each commit.
+
 ## Git
+
+Never directly touch anything in .git/. Always use git commands to make changes.
 
 Git remotes should always use git@github.com addresses, never https://github.com/ unless
 explicitly requested.
@@ -107,26 +118,88 @@ explicitly requested.
 Using a pound sign before a number (like #23) means a Github issue number.
 
 `git add` should automatically be applied to any new files are created as part of a request.
+
 Any request that changes or adds any files to the repository should result in a git commit.
-Edits that are an updates to a previous commit should use `git commit --fixup`
+
+Edits that are an updates to a **recent** previous commit should use `git commit --fixup` but do
+not do this if it would invalidate a release tag, and do not do this if there is a commit that
+this new commit depends on that is after the parent commit, so rebasing --autosquash would fail.
+
+If a commit only changes data classes, use those data classes as nouns in the commit message.
+Examples:
+
+* Rename TextTimings.period to .dot
+* Rename TuningImpl to Tuning.
+
+Otherwise, for commits which move, change or rename a single file or directory, or are mostly about a single file,
+use the name of that file or directory as the main noun in the commit message.
+Examples:
+
+* Remove tuney/types.py
+* Rename char_press.py to keyboard/
+* Simplify test_control_panel.py
 
 If asked to fix an issue, like #23, the commit message must always end with the string
 "fix" and the issue number, in brackets, like this: "(fix #23)"
 
 If the prompt generates multiple git commits, all tests must pass for each commit individually.
 
-Always try to push all commits. If the push fails, show the user the error and nothing
-else, do not try to force-push, continue working. If a single prompt results in multiple
-commits and the first one fails push, don't try to push the remaining commits.
+Use `git push` on each commit you generate. Failure to push is not a failure for the task but
+should be reported.
 
-Never use git worktrees. Do not switch branches.
+Do not switch branches.
+
+Use git worktrees only when explicitly requested or absolutely necessary to avoid
+problems.
+
+Before starting a commit, fetch main and start from that.
+
+After finishing a commit, fetch origin/main, and if it has changed, rebase against this new main,
+and fix any errors. Repeat this until fetching gets nothing, then push to main. It is important that
+the code gets pushed to main or it will be lost.
+
+Never under any circumstances create a merge commit.
+
+## Preserve development code
+
+Code written to implement, debug, verify, build, operate, or maintain this
+project belongs in version control. This includes helper scripts, diagnostic
+tools, data conversion scripts, and verification code, even if written for
+a single task or run only once.
+
+Before writing such code, choose an appropriate tracked location in the
+repository. Follow existing project structure. If no suitable location exists,
+propose one before creating it.
+
+Do not place hand-written development code in /tmp, /var, build/, caches, ignored
+directories, outside the repository, or any other location to avoid tracking
+it. Do not change ignore rules to hide it.
+
+Temporary locations may only hold disposable data and generated outputs. They must
+not contain the only copy of source code or instructions needed to reproduce
+the work. Generated code may remain untracked only when its source inputs and
+generation procedure are tracked.
+
+Ordinary shell commands do not need to be saved. Substantial logic must not be
+hidden in shell commands, heredocs, inline interpreter arguments, or tool calls
+to avoid creating a tracked file.
+
+Before committing:
+- Review new files, including files hidden by ignore rules.
+- Stage development code created for the task by its explicit path.
+- Ensure the committed files contain everything needed to reproduce the work
+  using the project's declared dependencies and documented setup.
+- Report any deliberately untracked artifacts and why they are disposable.
+
+Do not add tooling unrelated to the requested task. These rules determine
+where necessary code belongs; they do not authorize additional work.
 
 ## Dependencies and Tooling
 
-Do not add a new dependency or update an existing dependency unless the task clearly
-requires it or the user approves it.
+Never use editable dependencies.
 
-Prefer the standard library and existing project dependencies.
+Do not add a new dependency or update an existing dependency unless the task clearly
+requires it: prefer the standard library and existing project dependencies.
 
 Do not change dependency versions, build plugins, package managers, or project tooling
 unless directly required or explicitly approved.
@@ -135,6 +208,26 @@ When making dependency, library-version, or modern tooling recommendations, chec
 current documentation or package sources instead of relying only on memory or cache.
 
 Prefer using the `gh` tool over the browser to get information.
+
+## Command and permissions
+
+Many commands like ps, ls, etc are already whitelisted, check before asking.
+
+"All commands like this" should be general enough to be useful.
+
+Use existing command approvals. Do not ask again for an operation covered
+by an active approval.
+
+Prefer direct command invocations. Keep independently useful commands
+separate when combining them would prevent existing approval rules from
+matching. Do not use wrappers, substitutions, or redirections unnecessarily.
+
+If approval is still required for a command that appears already approved,
+explain the exact command and the unmatched operation or permission boundary.
+Do not describe the whole command as unapproved when only one part requires
+additional permission.
+
+Do not broaden approvals or bypass permission checks to suppress prompts.
 
 ## Writing tests
 
@@ -146,14 +239,14 @@ configuration, API calls, or behavior that is not suitable for a unit test.
 
 * Use behavior-focused test names.
 * Prefer assertions about externally visible behavior.
-* Avoid testing implementation details.
+* Avoid testing implementation details and functions and methods starting with an `_`.
 * Do not add test frameworks or dependencies
 
 ## Communication
 
 Be direct and precise.
 
-Do not use em dashes. Avoid AI-ish formatting or symbols such as arrow glyphs.
+Do not use em dashes. Avoid AI-ish formatting, emojis or symbols such as arrow glyphs.
 
 When asking multiple-choice clarification questions, explain why the question matters
 and explain the practical pros and cons of each answer. Do not give only a terse
@@ -181,16 +274,25 @@ After writing or changing code, review:
 * Did I push back on questionable assumptions instead of blindly following them?
 * Did I clearly identify any extra work beyond the prompt?
 
-## Commands
+## Running code, approvals, and hidden code areas
 
-* While I give the single word command `agents`, silently reread the project local
-  AGENTS.md and say nothing.
+You have been given a great deal of approvals for all sorts of useful tools.
+Avoid as much as possible repetitive, pointless approvals. I would say that 90% of the
+approvals I have to give are in fact unnecessary.
 
-* When I give the single-word command `run`, run `/Users/tom/code/tasks/pop` and if it
-  prints a task, then perform it, then commit the results, with `git commit --fixup` if
-  necessary.
+DO NOT use commands containing a pipe `|` - each one always has to be approved individually.
+DO come up with a reusable root for "Allow commands like".
 
-## Heavy techniques to avoid
+AVOID commands that start with a customized environment assignment like `DEBUG=t python
+scripts/x.py`, because those too cannot be reused.
+
+DO NOT create hidden code areas with scripts and development systems. Any .py, .sh or other
+executable code files you create should either be committed into the main area, or in scripts/
+
+Try to only ask for authoritations that are extremely reusable.
+
+
+## Techniques to avoid
 
 The following techniques are heavy, need permission at all times, and should be avoided
 unless there is no other solution.
@@ -201,11 +303,35 @@ unless there is no other solution.
 
 ## Python
 
-### `uv`
+### Avoid adding anything to  `__init__.py`
 
-* Prefer `uv` for Python workflows.
+### Ordering of code in files.
 
-* Always make a separate commit with uv.lock and pyproject.toml just for `uv` changes
+Put public functions and classes first.
+Put long tables, lists and dictionary at the end of the file.
+
+### Imports
+
+Always directly link to symbols in the place which they are defined.
+Never re-export imported symbols. Never create a variable that is an alias to a symbol in a module.
+
+Always import symbols by their real names. Do not use an `as` clause. If there is a collision, import the
+parent module instead.
+
+Existing exports and imports are there for a reason: don't change them.
+
+Do not import a segmented name, like `import math.sin`. Only import simple names, like `from math import sin`.
+
+Do not import too many symbols from one module, particularly if results in a multiline import: instead
+import the whole module, if this is possible. For example, instead of
+
+But always import numpy as `import numpy as np`.
+
+Prefer relative imports.
+
+### Python code in strings.
+
+Avoid putting any Python code in strings at all unless it is completely and utterly unavoidable.
 
 ### Type Hinting
 
@@ -213,7 +339,7 @@ unless there is no other solution.
 
 * Always prefer `object`  to `typing.Any` to as a type.
 
-* Avoid creating type aliases for types that are less than 40 characters long.
+* Avoid creating type aliases for types that are less than 40 characters long, or repeated just one or two times.
 
 ### Error Handling
 
@@ -227,15 +353,47 @@ unless there is no other solution.
 * If the program logs or print an error message and then exits, use sys.exit on that
   message instead
 
-### Data classes
+### Methods and functions
+
+* Avoid functions or member functions that simply delegate to another function or return a member value
+* If there are multiple parameters to a function, fit them into one line and let format take care of them.
+
+### CLIs
+
+* Always use `tyro` for CLIs of any size
+* Always use `tyro` on a Pydantic data class, never on a function
+* If there any config parameters that use actual units, including seconds, use `pint` for configs
+* If `tyro` or `pydantic` or `pint` are not dependencies of the project, in a separate
+  commit add the missing dependencies, without asking for permission.
+
+
+### Miscellaneous
+
+* Break long statements after Annotated[ if possible.
+
+* Use the walrus operator to combine two short lines into one:
+
+Prefer forms like this:
+
+    if (origin := get_origin(annotation)) is None:
+        return ()
+
+* In generators and comprehensions, always use single letter variable names.
+
+* Lazy properties: always prefer `functools.cached_property` to maintaining a protectected member
+
+
+### Prefer data classes
 
 * "data class" and "dataclass" refer to pydantic.BaseModel.
 
-* Prefer data classes.
-
-* Only use `dict` and `list` for data class members that are collections.
+- Use only `dict` and `list` for data class members that are collections. Never put `set`, `tuple` or `frozenset` into any data class unless instructed otherwise.
 
 * Prefer pydantic validators to verify and coerce types.
+
+* Always use `frozen` if possible. Always put frozen=True into the class declaration and never into `model_config`
+
+* Always put `model_config` at the bottom of the data class definition
 
 ### Unit tests for audio
 
@@ -244,9 +402,6 @@ unless there is no other solution.
 
 * The length of that file should be at least one second or 48k samples.
 
-### Lazy properties
-
-* Always prefer `functools.cached_property` to maintaining a protectected member
 
 ### File handling
 
@@ -254,15 +409,9 @@ unless there is no other solution.
 
 * Prefer `pathlib` to `os.path`
 
-### Imports
-
-* Never re-export imported symbols.
-
-* Prefer relative imports.
-
 ### Testing
 
-* Always prefer `pytest-regressions`
+* Always prefer `pytest-regressions` for any test values greater than one line long.
 
 ### Enumerated types
 
