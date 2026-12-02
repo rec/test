@@ -16,10 +16,10 @@ dev = [
     "numpy>=2.2.6",
     "pydantic>=2.13.5",
     "pylibremidi>=5.4.3",
-    "pytest>=9.1.1",
+    "pytest>=9.2.0",
     "pyupgrade>=3.21.2",
-    "ruff>=0.14.14",
-    "ty>=0.0.14",
+    "ruff>=0.17.6",
+    "ty>=1.0.0",
     "tyro>=1.0.16",
 ]
 
